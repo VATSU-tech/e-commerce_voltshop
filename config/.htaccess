@@ -1,0 +1,2 @@
+# Interdit l'accès web direct aux fichiers de configuration.
+Require all denied

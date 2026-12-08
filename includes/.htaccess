@@ -1,0 +1,2 @@
+# Interdit l'accès web direct aux fichiers inclus.
+Require all denied

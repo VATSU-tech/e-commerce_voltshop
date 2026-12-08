@@ -1,0 +1,4 @@
+/* Styles complémentaires à Tailwind */
+html { scroll-behavior: smooth; }
+::selection { background: #fbbf24; color: #081726; }
+input:focus, select:focus, textarea:focus { outline: none; }
