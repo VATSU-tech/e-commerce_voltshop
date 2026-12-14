@@ -1,7 +1,7 @@
 # VoltShop — Boutique en ligne de pièces électroniques
 
 VoltShop est une application e-commerce complète développée en **PHP 8 orienté objet léger** (sans framework) avec **MySQL/MariaDB**, **HTML5**, **Tailwind CSS (CDN)** et un peu de **JavaScript vanilla**. Elle permet de vendre des composants électroniques : résistances, condensateurs, diodes, LED, transistors, microcontrôleurs, capteurs, modules, câbles et outils.
-
+**Lancer avec http://127.0.0.1:8099/public/index.php**
 > Projet pédagogique : les paiements sont **simulés**, aucune transaction réelle n'est effectuée.
 
 ---
