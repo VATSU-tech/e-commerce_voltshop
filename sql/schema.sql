@@ -6,11 +6,11 @@
 -- ============================================================
 
 -- On repart d'une base propre (utile pour réimporter le schéma)
-DROP DATABASE IF EXISTS `boutique`;
-CREATE DATABASE `boutique`
+DROP DATABASE IF EXISTS `voltshop`;
+CREATE DATABASE `voltshop`
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
-USE `boutique`;
+USE `voltshop`;
 
 -- ------------------------------------------------------------
 --  Table : users

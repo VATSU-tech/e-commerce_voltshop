@@ -2,15 +2,21 @@
 --  VoltShop - Données de test (seed)
 --  À importer APRÈS sql/schema.sql
 -- ============================================================
-USE `boutique`;
+USE `voltshop`;
 
 SET FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE `order_items`;
-TRUNCATE TABLE `orders`;
-TRUNCATE TABLE `cart_items`;
-TRUNCATE TABLE `products`;
-TRUNCATE TABLE `categories`;
-TRUNCATE TABLE `users`;
+DELETE FROM `order_items`;
+DELETE FROM `orders`;
+DELETE FROM `cart_items`;
+DELETE FROM `products`;
+DELETE FROM `categories`;
+DELETE FROM `users`;
+ALTER TABLE `order_items` AUTO_INCREMENT = 1;
+ALTER TABLE `orders` AUTO_INCREMENT = 1;
+ALTER TABLE `cart_items` AUTO_INCREMENT = 1;
+ALTER TABLE `products` AUTO_INCREMENT = 1;
+ALTER TABLE `categories` AUTO_INCREMENT = 1;
+ALTER TABLE `users` AUTO_INCREMENT = 1;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ------------------------------------------------------------
