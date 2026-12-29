@@ -20,7 +20,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -36,6 +36,18 @@ jobs:
           while IFS= read -r -d '' file; do
             php -l "$file"
           done < <(find . -type f -name '*.php' -not -path './.git/*' -print0)
+
+      - name: Verify FTP credentials
+        shell: bash
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$FTP_SERVER" || { echo '::error::Le secret FTP_SERVER est manquant dans Settings > Secrets and variables > Actions.'; exit 1; }
+          test -n "$FTP_USERNAME" || { echo '::error::Le secret FTP_USERNAME est manquant dans Settings > Secrets and variables > Actions.'; exit 1; }
+          test -n "$FTP_PASSWORD" || { echo '::error::Le secret FTP_PASSWORD est manquant dans Settings > Secrets and variables > Actions.'; exit 1; }
 
       - name: Deploy application
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
