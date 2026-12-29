@@ -59,8 +59,8 @@ VoltShop est une application e-commerce complète développée en **PHP 8 orient
 
 ## Arborescence
 
-```
-boutique/
+```text
+voltshop/
 ├── config/
 │   ├── config.php        # Constantes, session sécurisée, URL de base, bootstrap
 │   └── db.php            # Identifiants PDO + fabrique de connexion
@@ -126,10 +126,10 @@ php -m | grep -E "pdo_mysql|mbstring|fileinfo"
 
 Copiez le dossier du projet dans le répertoire web de votre serveur :
 
-- **XAMPP** : `C:\xampp\htdocs\boutique`
-- **WAMP** : `C:\wamp64\www\boutique`
-- **Laragon** : `C:\laragon\www\boutique`
-- **Linux/macOS** : `/var/www/html/boutique` ou le `htdocs` équivalent
+- **XAMPP** : `C:\xampp\htdocs\voltshop`
+- **WAMP** : `C:\wamp64\www\voltshop`
+- **Laragon** : `C:\laragon\www\voltshop`
+- **Linux/macOS** : `/var/www/html/voltshop` ou le `htdocs` équivalent
 
 ### 2. Créer la base de données
 
@@ -145,7 +145,7 @@ mysql -u root -p < sql/schema.sql
 mysql -u root -p < sql/seed.sql
 ```
 
-Le schéma crée la base `boutique` (utf8mb4), les tables, index et clés étrangères. Le seed insère 9 catégories, 40 produits, 3 comptes et 2 commandes d'exemple.
+Le schéma crée la base `voltshop` (utf8mb4), les tables, index et clés étrangères. Le seed insère 9 catégories, 40 produits, 3 comptes et 2 commandes d'exemple.
 
 ### 3. Configurer la connexion
 
@@ -153,7 +153,7 @@ Ouvrez `config/db.php` et adaptez si besoin :
 
 ```php
 define('DB_HOST', '127.0.0.1');
-define('DB_NAME', 'boutique');
+define('DB_NAME', 'voltshop');
 define('DB_USER', 'root');
 define('DB_PASS', '');       // votre mot de passe MySQL
 ```
@@ -172,8 +172,8 @@ chmod -R 775 public/uploads
 
 **Avec Apache (XAMPP/WAMP/Laragon)**
 
-```
-http://localhost/boutique/public/
+```text
+http://localhost/voltshop/public/
 ```
 
 **Avec le serveur intégré PHP** (depuis la racine du projet)
@@ -246,7 +246,7 @@ L'accès à l'administration se fait via le menu utilisateur **Administration** 
 | Problème | Piste |
 |----------|-------|
 | Page blanche / erreur 500 | Vérifier `config/db.php` et que MariaDB est démarré. Consulter les logs PHP. |
-| « Connexion PDO échouée » | Mauvais identifiants, base `boutique` absente, ou service MySQL arrêté. |
+| « Connexion PDO échouée » | Mauvais identifiants, base `voltshop` absente, ou service MySQL arrêté. |
 | Liens/redirections cassés | Vérifier que le projet est bien sous `htdocs` et accéder à `/public/`. |
 | Tailwind non appliqué | Le CDN nécessite Internet. Sinon, hébergez `tailwind.css` localement. |
 | Upload d'image impossible | Droits d'écriture sur `public/uploads/products/`. |
