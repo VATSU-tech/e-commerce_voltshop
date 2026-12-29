@@ -40,19 +40,33 @@ jobs:
       - name: Verify FTP credentials
         shell: bash
         env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$FTP_SERVER" || { echo '::error::Le secret FTP_SERVER est manquant dans Settings > Secrets and variables > Actions.'; exit 1; }
           test -n "$FTP_USERNAME" || { echo '::error::Le secret FTP_USERNAME est manquant dans Settings > Secrets and variables > Actions.'; exit 1; }
           test -n "$FTP_PASSWORD" || { echo '::error::Le secret FTP_PASSWORD est manquant dans Settings > Secrets and variables > Actions.'; exit 1; }
+
+      - name: Verify InfinityFree FTP DNS
+        shell: bash
+        run: |
+          set -euo pipefail
+          ftp_server='ftpupload.net'
+          for attempt in 1 2 3 4 5; do
+            if getent ahostsv4 "$ftp_server" >/dev/null 2>&1; then
+              echo "Serveur FTP résolu : $ftp_server"
+              exit 0
+            fi
+            echo "Résolution DNS en attente (tentative $attempt/5)..."
+            sleep 5
+          done
+          echo "::error::Impossible de résoudre $ftp_server depuis GitHub Actions. Le service DNS ou InfinityFree est temporairement indisponible."
+          exit 1
 
       - name: Deploy application
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ftpupload.net
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
