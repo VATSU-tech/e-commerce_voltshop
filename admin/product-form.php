@@ -132,10 +132,21 @@ if (is_post()) {
     $newImage = $form['image'];
     if (isset($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
         $file = $_FILES['image'];
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            $errors[] = 'Une erreur est survenue lors du téléversement de l\'image.';
+        $uploadErrors = [
+            UPLOAD_ERR_INI_SIZE   => 'L\'image dépasse la limite autorisée par le serveur.',
+            UPLOAD_ERR_FORM_SIZE  => 'L\'image dépasse la limite autorisée par le formulaire.',
+            UPLOAD_ERR_PARTIAL    => 'Le téléversement de l\'image est incomplet.',
+            UPLOAD_ERR_NO_TMP_DIR => 'Le dossier temporaire des téléversements est indisponible sur le serveur.',
+            UPLOAD_ERR_CANT_WRITE => 'Le serveur ne peut pas écrire le fichier téléversé.',
+            UPLOAD_ERR_EXTENSION  => 'Une extension PHP a interrompu le téléversement.',
+        ];
+
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $errors[] = $uploadErrors[$file['error']] ?? 'Une erreur est survenue lors du téléversement de l\'image.';
         } elseif ($file['size'] > 2 * 1024 * 1024) {
             $errors[] = 'L\'image ne doit pas dépasser 2 Mo.';
+        } elseif (!is_uploaded_file($file['tmp_name'] ?? '')) {
+            $errors[] = 'Le fichier téléversé est invalide.';
         } else {
             $allowedExt  = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
             $allowedMime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -148,14 +159,19 @@ if (is_post()) {
             if (!in_array($ext, $allowedExt, true) || !in_array($mime, $allowedMime, true) || $dimensions === false) {
                 $errors[] = 'Format d\'image non autorisé (JPG, PNG, GIF ou WEBP uniquement).';
             } else {
-                if (!is_dir(UPLOAD_DIR)) {
-                    mkdir(UPLOAD_DIR, 0775, true);
+                if (!is_dir(UPLOAD_DIR) && !@mkdir(UPLOAD_DIR, 0775, true)) {
+                    $errors[] = 'Le dossier de stockage des images ne peut pas être créé sur le serveur.';
+                } elseif (!is_writable(UPLOAD_DIR)) {
+                    $errors[] = 'Le dossier de stockage des images n\'est pas accessible en écriture. Vérifiez les permissions de public/uploads/products.';
                 }
-                $fileName = bin2hex(random_bytes(16)) . '.' . $ext;
-                if (!move_uploaded_file($file['tmp_name'], UPLOAD_DIR . '/' . $fileName)) {
-                    $errors[] = 'Impossible d\'enregistrer l\'image sur le serveur.';
-                } else {
-                    $newImage = $fileName;
+
+                if (!$errors) {
+                    $fileName = bin2hex(random_bytes(16)) . '.' . $ext;
+                    if (!move_uploaded_file($file['tmp_name'], UPLOAD_DIR . DIRECTORY_SEPARATOR . $fileName)) {
+                        $errors[] = 'Impossible d\'enregistrer l\'image sur le serveur. Vérifiez les permissions de public/uploads/products.';
+                    } else {
+                        $newImage = $fileName;
+                    }
                 }
             }
         }

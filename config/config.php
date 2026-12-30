@@ -20,7 +20,17 @@ define('APP_DEBUG', true);
 // --- Chemins physiques ------------------------------------------
 define('ROOT_PATH', dirname(__DIR__));
 define('UPLOAD_DIR', ROOT_PATH . '/public/uploads/products');
-define('UPLOAD_URL_PATH', '/public/uploads/products');
+
+// URL publique des fichiers uploadés. Le projet peut être déployé avec la
+// racine web sur le projet ou directement sur le dossier public/.
+$documentRootPath = isset($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+$publicPath = realpath(ROOT_PATH . '/public');
+define(
+    'UPLOAD_URL_PATH',
+    ($documentRootPath && $publicPath && $documentRootPath === $publicPath)
+        ? '/uploads/products'
+        : '/public/uploads/products'
+);
 
 // --- Gestion des erreurs ----------------------------------------
 error_reporting(E_ALL);
