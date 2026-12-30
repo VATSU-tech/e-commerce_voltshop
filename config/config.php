@@ -25,12 +25,14 @@ define('UPLOAD_DIR', ROOT_PATH . '/public/uploads/products');
 // racine web sur le projet ou directement sur le dossier public/.
 $documentRootPath = isset($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
 $publicPath = realpath(ROOT_PATH . '/public');
+$publicIsDocumentRoot = $documentRootPath && $publicPath && $documentRootPath === $publicPath;
 define(
     'UPLOAD_URL_PATH',
-    ($documentRootPath && $publicPath && $documentRootPath === $publicPath)
+    $publicIsDocumentRoot
         ? '/uploads/products'
         : '/public/uploads/products'
 );
+define('ASSET_URL_PATH', $publicIsDocumentRoot ? '/assets' : '/public/assets');
 
 // --- Gestion des erreurs ----------------------------------------
 error_reporting(E_ALL);
