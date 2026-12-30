@@ -25,7 +25,7 @@ $adminNav = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> — Admin <?= e(APP_NAME) ?></title>
-    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL . ASSET_URL_PATH ?>/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/public/assets/favicon.svg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -78,7 +78,6 @@ $adminNav = [
     <div class="flex-1 min-w-0">
         <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
             <div class="flex items-center gap-3 px-4 py-3 sm:px-6">
-                <span class="lg:hidden grid h-8 w-8 place-items-center rounded-lg bg-ink-900 text-volt-400"><?= icon('bolt', 'h-4 w-4') ?></span>
                 <h1 class="text-lg font-bold text-slate-900"><?= e($pageTitle) ?></h1>
                 <div class="ml-auto flex items-center gap-2">
                     <a href="<?= BASE_URL ?>/public/index.php" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">

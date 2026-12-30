@@ -297,7 +297,7 @@ require __DIR__ . '/../includes/admin_header.php';
             <h2 class="font-bold text-slate-900">Image</h2>
             <div class="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                 <?php if (!empty($form['image'])): ?>
-                    <img src="<?= BASE_URL . UPLOAD_URL_PATH . '/' . rawurlencode($form['image']) ?>" alt="Aperçu" class="aspect-square w-full object-cover">
+                    <img src="<?= BASE_URL ?>/public/image.php?file=<?= rawurlencode(basename($form['image'])) ?>" alt="Aperçu" class="aspect-square w-full object-cover">
                 <?php else: ?>
                     <?= product_image_html(['reference' => $form['reference'] ?: 'NOUVEAU', 'name' => $form['name'] ?: 'Nouveau produit'], 'aspect-square w-full object-cover') ?>
                 <?php endif; ?>

@@ -22,7 +22,7 @@ $searchQuery   = get('q');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> — <?= e(APP_NAME) ?></title>
     <meta name="description" content="VoltShop — Vente en ligne de pièces électroniques : résistances, condensateurs, microcontrôleurs, capteurs et modules.">
-    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL . ASSET_URL_PATH ?>/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/public/assets/favicon.svg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -65,9 +65,6 @@ $searchQuery   = get('q');
         <div class="flex items-center gap-4 py-3">
             <!-- Logo -->
             <a href="<?= BASE_URL ?>/public/index.php" class="flex items-center gap-2 shrink-0">
-                <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-circuit-500 to-circuit-600 shadow-md">
-                    <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                </span>
                 <span class="text-xl font-extrabold tracking-tight">Volt<span class="text-volt-400">Shop</span></span>
             </a>
 

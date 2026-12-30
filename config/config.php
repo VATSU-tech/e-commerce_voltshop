@@ -21,18 +21,10 @@ define('APP_DEBUG', true);
 define('ROOT_PATH', dirname(__DIR__));
 define('UPLOAD_DIR', ROOT_PATH . '/public/uploads/products');
 
-// URL publique des fichiers uploadés. Le projet peut être déployé avec la
-// racine web sur le projet ou directement sur le dossier public/.
-$documentRootPath = isset($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
-$publicPath = realpath(ROOT_PATH . '/public');
-$publicIsDocumentRoot = $documentRootPath && $publicPath && $documentRootPath === $publicPath;
-define(
-    'UPLOAD_URL_PATH',
-    $publicIsDocumentRoot
-        ? '/uploads/products'
-        : '/public/uploads/products'
-);
-define('ASSET_URL_PATH', $publicIsDocumentRoot ? '/assets' : '/public/assets');
+// Le site est déployé depuis la racine du projet (ex. /htdocs/). Les fichiers
+// publics sont donc toujours accessibles sous /public/.
+define('UPLOAD_URL_PATH', '/public/uploads/products');
+define('ASSET_URL_PATH', '/public/assets');
 
 // --- Gestion des erreurs ----------------------------------------
 error_reporting(E_ALL);

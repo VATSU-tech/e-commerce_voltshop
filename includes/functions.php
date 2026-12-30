@@ -180,7 +180,9 @@ function product_image_html(array $product, string $classes = 'h-48 w-full objec
     $image = $product['image'] ?? null;
 
     if (!empty($image)) {
-        $src = BASE_URL . UPLOAD_URL_PATH . '/' . rawurlencode($image);
+        // Passage par PHP : certains hébergeurs mutualisés servent mal les
+        // fichiers WebP ou bloquent leur accès direct dans uploads/.
+        $src = BASE_URL . '/public/image.php?file=' . rawurlencode(basename($image));
         $alt = e($product['name'] ?? 'Produit');
         return '<img src="' . $src . '" alt="' . $alt . '" class="' . e($classes) . '" loading="lazy">';
     }
