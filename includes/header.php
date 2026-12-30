@@ -22,7 +22,7 @@ $searchQuery   = get('q');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> — <?= e(APP_NAME) ?></title>
     <meta name="description" content="VoltShop — Vente en ligne de pièces électroniques : résistances, condensateurs, microcontrôleurs, capteurs et modules.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%230e2438'/><path d='M13 10V3L4 14h7v7l9-11h-7z' fill='%23f59e0b'/></svg>">
+    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL . ASSET_URL_PATH ?>/favicon.svg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -43,7 +43,7 @@ $searchQuery   = get('q');
         .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     </style>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/public/assets/css/app.css">
+    <link rel="stylesheet" href="<?= BASE_URL . ASSET_URL_PATH ?>/css/app.css">
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
 

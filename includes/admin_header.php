@@ -25,7 +25,7 @@ $adminNav = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> — Admin <?= e(APP_NAME) ?></title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%230e2438'/><path d='M13 10V3L4 14h7v7l9-11h-7z' fill='%23f59e0b'/></svg>">
+    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL . ASSET_URL_PATH ?>/favicon.svg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -40,7 +40,7 @@ $adminNav = [
         }
     </script>
     <style> body { font-family: Inter, system-ui, -apple-system, sans-serif; } </style>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/public/assets/css/app.css">
+    <link rel="stylesheet" href="<?= BASE_URL . ASSET_URL_PATH ?>/css/app.css">
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800">
 <div class="lg:flex">
