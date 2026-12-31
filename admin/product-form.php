@@ -75,6 +75,15 @@ $form = [
     'description'       => $product['description'] ?? '',
     'specs_text'        => $isEdit ? specs_to_text($product['technical_specs']) : '',
     'price'             => $product['price'] ?? '0.00',
+    'sale_price'        => $product['sale_price'] ?? '',
+    'sale_percent'      => $product['sale_percent'] ?? '',
+    'sale_mode'         => isset($product['sale_percent']) && $product['sale_percent'] !== null
+        && $product['sale_percent'] !== ''
+        && (float) $product['sale_percent'] > 0 ? 'percent' : 'fixed',
+    'is_sale'           => (isset($product['sale_price']) && $product['sale_price'] !== null
+        && $product['sale_price'] !== '' && (float) $product['sale_price'] > 0)
+        || (isset($product['sale_percent']) && $product['sale_percent'] !== null
+        && $product['sale_percent'] !== '' && (float) $product['sale_percent'] > 0),
     'stock'             => $product['stock'] ?? '0',
     'is_active'         => (int) ($product['is_active'] ?? 1),
     'image'             => $product['image'] ?? null,
@@ -92,6 +101,17 @@ if (is_post()) {
     $form['description']       = post('description');
     $form['specs_text']        = post('specs_text');
     $form['price']             = post('price', '0');
+    $form['sale_price']        = post('sale_price', '');
+    $form['sale_percent']      = post('sale_percent', '');
+    $form['sale_mode']         = in_array(post('sale_mode', 'fixed'), ['fixed', 'percent'], true)
+        ? post('sale_mode', 'fixed')
+        : 'fixed';
+    $form['is_sale']           = isset($_POST['is_sale']) ? 1 : 0;
+    if (!$form['is_sale']) {
+        $form['sale_price'] = '';
+        $form['sale_percent'] = '';
+        $form['sale_mode'] = 'fixed';
+    }
     $form['stock']             = post('stock', '0');
     $form['is_active']         = isset($_POST['is_active']) ? 1 : 0;
     $removeImage               = isset($_POST['remove_image']);
@@ -113,9 +133,56 @@ if (is_post()) {
     if (mb_strlen($form['description']) < 1) {
         $errors[] = 'La description complète est requise.';
     }
-    if (!is_numeric($form['price']) || (float) $form['price'] < 0 || (float) $form['price'] > 99999999) {
+    $priceValid = is_numeric($form['price'])
+        && (float) $form['price'] >= 0
+        && (float) $form['price'] <= 99999999;
+
+    if (!$priceValid) {
         $errors[] = 'Le prix doit être un nombre positif.';
     }
+
+    $resolvedSalePrice  = null;
+    $resolvedSalePercent = null;
+
+    if ($form['is_sale']) {
+        if ($form['sale_mode'] === 'percent') {
+            $percentValid = is_numeric($form['sale_percent'])
+                && (float) $form['sale_percent'] >= 1
+                && (float) $form['sale_percent'] <= 99;
+
+            if ($priceValid && $percentValid) {
+                $computedSalePrice = price_with_discount((float) $form['price'], (float) $form['sale_percent']);
+                if ($computedSalePrice <= 0 || $computedSalePrice >= (float) $form['price']) {
+                    $errors[] = 'Le prix de solde calculé doit être strictement inférieur au prix normal.';
+                } else {
+                    $resolvedSalePrice = $computedSalePrice;
+                    $resolvedSalePercent = (float) $form['sale_percent'];
+                }
+            } elseif ($priceValid) {
+                $errors[] = 'La remise doit être comprise entre 1 et 99 %.';
+            }
+        } else {
+            $saleValid = is_numeric($form['sale_price'])
+                && (float) $form['sale_price'] > 0
+                && (float) $form['sale_price'] <= 99999999;
+
+            if ($priceValid && $saleValid && (float) $form['sale_price'] < (float) $form['price']) {
+                $resolvedSalePrice = (float) $form['sale_price'];
+                $resolvedSalePercent = null;
+            } elseif ($priceValid) {
+                if (!$saleValid) {
+                    $errors[] = 'Le prix de solde doit être un nombre positif.';
+                } else {
+                    $errors[] = 'Le prix de solde doit être strictement inférieur au prix normal.';
+                }
+            }
+        }
+    } else {
+        $form['sale_price'] = '';
+        $form['sale_percent'] = '';
+        $form['sale_mode'] = 'fixed';
+    }
+
     if (!preg_match('/^\d+$/', (string) $form['stock'])) {
         $errors[] = 'Le stock doit être un nombre entier positif ou nul.';
     }
@@ -182,19 +249,21 @@ if (is_post()) {
     // --- Enregistrement --------------------------------------------
     if (!$errors) {
         $specsJson = json_encode(parse_specs_text($form['specs_text']), JSON_UNESCAPED_UNICODE);
-        $price     = number_format((float) str_replace(',', '.', $form['price']), 2, '.', '');
-        $stock     = (int) $form['stock'];
+        $price        = number_format((float) str_replace(',', '.', $form['price']), 2, '.', '');
+        $salePrice    = $resolvedSalePrice !== null ? number_format($resolvedSalePrice, 2, '.', '') : null;
+        $salePercent  = $resolvedSalePercent !== null ? number_format($resolvedSalePercent, 2, '.', '') : null;
+        $stock        = (int) $form['stock'];
 
         if ($isEdit) {
             $stmt = $pdo->prepare(
                 'UPDATE products
                  SET category_id = ?, name = ?, reference = ?, short_description = ?, description = ?,
-                     technical_specs = ?, price = ?, stock = ?, image = ?, is_active = ?
+                     technical_specs = ?, price = ?, sale_price = ?, sale_percent = ?, stock = ?, image = ?, is_active = ?
                  WHERE id = ?'
             );
             $stmt->execute([
                 $form['category_id'], $form['name'], $form['reference'], $form['short_description'],
-                $form['description'], $specsJson, $price, $stock, $newImage, $form['is_active'], $id,
+                $form['description'], $specsJson, $price, $salePrice, $salePercent, $stock, $newImage, $form['is_active'], $id,
             ]);
             // Suppression de l'ancienne image si elle a été remplacée.
             if ($product['image'] && $product['image'] !== $newImage) {
@@ -207,12 +276,12 @@ if (is_post()) {
         } else {
             $stmt = $pdo->prepare(
                 'INSERT INTO products
-                    (category_id, name, reference, short_description, description, technical_specs, price, stock, image, is_active)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    (category_id, name, reference, short_description, description, technical_specs, price, sale_price, sale_percent, stock, image, is_active)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
                 $form['category_id'], $form['name'], $form['reference'], $form['short_description'],
-                $form['description'], $specsJson, $price, $stock, $newImage, $form['is_active'],
+                $form['description'], $specsJson, $price, $salePrice, $salePercent, $stock, $newImage, $form['is_active'],
             ]);
             flash('success', 'Le produit a été créé.');
         }
@@ -280,13 +349,47 @@ require __DIR__ . '/../includes/admin_header.php';
             <h2 class="font-bold text-slate-900">Prix & stock</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="price" class="block text-sm font-semibold text-slate-700">Prix (USD) *</label>
+                    <label for="price" class="block text-sm font-semibold text-slate-700">Prix normal (USD) *</label>
                     <input type="number" id="price" name="price" value="<?= e((string) $form['price']) ?>" min="0" step="0.01" required class="mt-1 w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-circuit-500 focus:ring-circuit-500">
                 </div>
                 <div>
                     <label for="stock" class="block text-sm font-semibold text-slate-700">Stock *</label>
                     <input type="number" id="stock" name="stock" value="<?= e((string) $form['stock']) ?>" min="0" step="1" required class="mt-1 w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-circuit-500 focus:ring-circuit-500">
                 </div>
+                <fieldset class="sm:col-span-2 rounded-lg border border-slate-200 p-3">
+                    <legend class="px-1 text-sm font-semibold text-slate-700">Solde</legend>
+                    <div class="mt-2 space-y-3">
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" id="is_sale" name="is_sale" value="1" <?= $form['is_sale'] ? 'checked' : '' ?> class="rounded border-slate-300 text-circuit-600 focus:ring-circuit-500">
+                            Produit en solde
+                        </label>
+
+                        <div class="flex flex-wrap items-center gap-4 text-sm">
+                            <span class="font-medium text-slate-700">Mode :</span>
+                            <label class="flex items-center gap-2">
+                                <input type="radio" id="sale_mode_fixed" name="sale_mode" value="fixed" <?= $form['sale_mode'] !== 'percent' ? 'checked' : '' ?> class="border-slate-300 text-circuit-600 focus:ring-circuit-500">
+                                Prix fixe
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="radio" id="sale_mode_percent" name="sale_mode" value="percent" <?= $form['sale_mode'] === 'percent' ? 'checked' : '' ?> class="border-slate-300 text-circuit-600 focus:ring-circuit-500">
+                                Pourcentage
+                            </label>
+                        </div>
+
+                        <div id="sale_fixed_wrapper">
+                            <label for="sale_price" class="block text-sm font-semibold text-slate-700">Prix de solde (USD)</label>
+                            <input type="number" id="sale_price" name="sale_price" value="<?= e((string) $form['sale_price']) ?>" min="0" step="0.01" class="mt-1 w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-circuit-500 focus:ring-circuit-500">
+                            <p class="mt-1 text-xs text-slate-400">Doit être strictement inférieur au prix normal.</p>
+                        </div>
+
+                        <div id="sale_percent_wrapper">
+                            <label for="sale_percent" class="block text-sm font-semibold text-slate-700">Remise (%)</label>
+                            <input type="number" id="sale_percent" name="sale_percent" value="<?= e((string) $form['sale_percent']) ?>" min="1" max="99" step="0.01" class="mt-1 w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-circuit-500 focus:ring-circuit-500">
+                            <p class="mt-1 text-xs text-slate-400">Le prix de solde est calculé automatiquement à partir du prix normal.</p>
+                            <p id="sale_preview" class="mt-1 text-sm font-semibold text-rose-600"></p>
+                        </div>
+                    </div>
+                </fieldset>
             </div>
         </section>
     </div>
@@ -323,5 +426,47 @@ require __DIR__ . '/../includes/admin_header.php';
         </section>
     </div>
 </form>
+
+<script>
+(function () {
+    const checkbox = document.getElementById('is_sale');
+    const modeFixed = document.getElementById('sale_mode_fixed');
+    const modePercent = document.getElementById('sale_mode_percent');
+    const fixedWrapper = document.getElementById('sale_fixed_wrapper');
+    const percentWrapper = document.getElementById('sale_percent_wrapper');
+    const price = document.getElementById('price');
+    const percentInput = document.getElementById('sale_percent');
+    const preview = document.getElementById('sale_preview');
+
+    function sync() {
+        const on = checkbox.checked;
+        const mode = modePercent.checked ? 'percent' : 'fixed';
+        fixedWrapper.classList.toggle('hidden', !on || mode === 'percent');
+        percentWrapper.classList.toggle('hidden', !on || mode === 'fixed');
+        modeFixed.disabled = !on;
+        modePercent.disabled = !on;
+
+        if (on && mode === 'percent' && price && percentInput) {
+            const regular = parseFloat(price.value);
+            const discount = parseFloat(percentInput.value);
+            if (isFinite(regular) && isFinite(discount) && regular > 0 && discount > 0 && discount < 100) {
+                const sale = regular * (100 - discount) / 100;
+                preview.textContent = 'Prix de solde : $' + sale.toFixed(2).replace('.', ',');
+            } else {
+                preview.textContent = 'Prix de solde : —';
+            }
+        } else {
+            preview.textContent = '';
+        }
+    }
+
+    checkbox.addEventListener('change', sync);
+    modeFixed.addEventListener('change', sync);
+    modePercent.addEventListener('change', sync);
+    price.addEventListener('input', sync);
+    percentInput.addEventListener('input', sync);
+    sync();
+})();
+</script>
 
 <?php require __DIR__ . '/../includes/admin_footer.php'; ?>

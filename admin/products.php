@@ -143,7 +143,15 @@ require __DIR__ . '/../includes/admin_header.php';
                             </div>
                         </td>
                         <td class="px-4 py-3 text-slate-600"><?= e($product['category_name']) ?></td>
-                        <td class="px-4 py-3 font-semibold"><?= e(format_price((float) $product['price'])) ?></td>
+                        <td class="px-4 py-3">
+                            <?php $onSale = product_is_on_sale($product); $discount = product_discount_percent($product); ?>
+                            <?php if ($onSale): ?>
+                                <span class="block font-bold text-rose-600"><?= e(format_price(product_effective_price($product))) ?> <span class="text-xs font-semibold">-<?= $discount ?>%</span></span>
+                                <span class="block text-xs text-slate-400 line-through"><?= e(format_price((float) $product['price'])) ?></span>
+                            <?php else: ?>
+                                <span class="font-semibold"><?= e(format_price((float) $product['price'])) ?></span>
+                            <?php endif; ?>
+                        </td>
                         <td class="px-4 py-3">
                             <span class="font-semibold <?= (int) $product['stock'] === 0 ? 'text-rose-600' : ((int) $product['stock'] <= 10 ? 'text-amber-600' : 'text-slate-700') ?>"><?= (int) $product['stock'] ?></span>
                         </td>
