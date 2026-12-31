@@ -78,6 +78,73 @@ function format_price(float $amount): string
 }
 
 /**
+ * Prix réellement affiché et facturé : le prix de solde s'applique
+ * uniquement si le produit est actif et si le prix est cohérent.
+ */
+function product_effective_price(array $product): float
+{
+    $regular = (float) ($product['price'] ?? 0);
+    $sale    = $product['sale_price'] ?? null;
+
+    if ((int) ($product['is_active'] ?? 1) !== 1 || $sale === null || $sale === '') {
+        return $regular;
+    }
+
+    $sale = (float) $sale;
+    if ($sale <= 0 || $sale >= $regular) {
+        return $regular;
+    }
+
+    return round($sale, 2);
+}
+
+/**
+ * Tout produit dont le prix de solde est réellement appliqué.
+ */
+function product_is_on_sale(array $product): bool
+{
+    return product_effective_price($product) < (float) ($product['price'] ?? 0);
+}
+
+/**
+ * Applique un pourcentage de remise et arrondit au centime.
+ */
+function price_with_discount(float $price, float $discountPercent): float
+{
+    if ($price <= 0 || $discountPercent <= 0 || $discountPercent >= 100) {
+        return $price;
+    }
+
+    return round($price * (100 - $discountPercent) / 100, 2);
+}
+
+/**
+ * Pourcentage de réduction appliqué, entre 0 et 100.
+ */
+function product_discount_percent(array $product): int
+{
+    $regular  = (float) ($product['price'] ?? 0);
+    $effective = product_effective_price($product);
+
+    if ($regular <= 0 || $effective >= $regular) {
+        return 0;
+    }
+
+    $stored = $product['sale_percent'] ?? null;
+    if ($stored !== null && $stored !== '' && is_numeric($stored)) {
+        $stored = (float) $stored;
+        if ($stored > 0 && $stored < 100) {
+            $computed = price_with_discount($regular, $stored);
+            if (abs($computed - $effective) < 0.011) {
+                return max(1, min(99, (int) round($stored)));
+            }
+        }
+    }
+
+    return max(1, (int) round((1 - $effective / $regular) * 100));
+}
+
+/**
  * Crée un slug URL à partir d'un texte libre.
  */
 function slugify(string $text): string
