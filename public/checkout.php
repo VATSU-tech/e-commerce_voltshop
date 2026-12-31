@@ -94,7 +94,7 @@ if (is_post()) {
 
             // Verrouillage de chaque produit pour éviter les ventes concurrentes.
             $lockStmt = $pdo->prepare(
-                'SELECT id, name, reference, price, stock, is_active
+                'SELECT id, name, reference, price, sale_price, stock, is_active
                  FROM products WHERE id = ? FOR UPDATE'
             );
 
@@ -112,7 +112,7 @@ if (is_post()) {
                     throw new RuntimeException('Stock insuffisant pour « ' . $row['name'] . ' ».');
                 }
 
-                $unitPrice = (float) $row['price'];
+                $unitPrice = product_effective_price($row);
                 $lineTotal = round($unitPrice * $qty, 2);
                 $subtotal += $lineTotal;
 

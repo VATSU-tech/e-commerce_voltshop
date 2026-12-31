@@ -60,7 +60,7 @@ function cart_detailed(): array
         $items[] = [
             'product'    => $product,
             'quantity'   => $qty,
-            'line_total' => (float) $product['price'] * $qty,
+            'line_total' => product_effective_price($product) * $qty,
         ];
     }
     return $items;
