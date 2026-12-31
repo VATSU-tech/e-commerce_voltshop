@@ -127,7 +127,18 @@ require __DIR__ . '/../includes/header.php';
                                     </form>
                                 </div>
 
-                                <p class="mt-1 text-sm text-slate-500"><?= e(format_price((float) $p['price'])) ?> l'unité</p>
+                                <?php $unitPrice = product_effective_price($p); $discount = product_discount_percent($p); ?>
+                                <p class="mt-1 text-sm text-slate-500">
+                                    <?php if (product_is_on_sale($p)): ?>
+                                        <span class="text-slate-400 line-through"><?= e(format_price((float) $p['price'])) ?></span>
+                                        <span class="ml-1 font-semibold text-rose-600"><?= e(format_price($unitPrice)) ?> l'unité</span>
+                                        <?php if ($discount > 0): ?>
+                                            <span class="ml-1 text-xs font-bold text-rose-600">(-<?= $discount ?>%)</span>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <?= e(format_price((float) $p['price'])) ?> l'unité
+                                    <?php endif; ?>
+                                </p>
                                 <?php if ($lineStock <= 0): ?>
                                     <p class="mt-1 text-xs font-semibold text-rose-600">Rupture de stock — retirez cet article.</p>
                                 <?php elseif ($overStock): ?>

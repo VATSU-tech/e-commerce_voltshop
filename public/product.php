@@ -44,6 +44,9 @@ if (!empty($product['technical_specs'])) {
 }
 
 $stock = (int) $product['stock'];
+$onSale = product_is_on_sale($product);
+$discount = product_discount_percent($product);
+$unitPrice = product_effective_price($product);
 
 // Produits liés (même catégorie).
 $relatedStmt = $pdo->prepare(
@@ -82,6 +85,9 @@ require __DIR__ . '/../includes/header.php';
         <div>
             <div class="flex flex-wrap items-center gap-2">
                 <span class="rounded-full bg-circuit-500/10 px-3 py-1 text-xs font-semibold text-circuit-700"><?= e($product['category_name']) ?></span>
+                <?php if ($onSale): ?>
+                    <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700">Solde</span>
+                <?php endif; ?>
                 <?php if ($stock === 0): ?>
                     <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700">Rupture de stock</span>
                 <?php elseif ($stock <= 10): ?>
@@ -94,7 +100,15 @@ require __DIR__ . '/../includes/header.php';
             <h1 class="mt-3 text-3xl font-extrabold leading-tight text-slate-900"><?= e($product['name']) ?></h1>
             <p class="mt-1 font-mono text-sm text-slate-400">Référence : <?= e($product['reference']) ?></p>
 
-            <p class="mt-4 text-3xl font-extrabold text-ink-900"><?= e(format_price((float) $product['price'])) ?></p>
+            <?php if ($onSale): ?>
+                <div class="mt-4 flex flex-wrap items-end gap-3">
+                    <span class="text-3xl font-extrabold text-rose-600"><?= e(format_price($unitPrice)) ?></span>
+                    <span class="pb-1 text-lg text-slate-400 line-through"><?= e(format_price((float) $product['price'])) ?></span>
+                    <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700">Solde -<?= $discount ?>%</span>
+                </div>
+            <?php else: ?>
+                <p class="mt-4 text-3xl font-extrabold text-ink-900"><?= e(format_price((float) $product['price'])) ?></p>
+            <?php endif; ?>
             <p class="mt-1 text-sm text-slate-500">
                 <?= $stock > 0 ? $stock . ' unité(s) disponible(s)' : 'Actuellement indisponible' ?>
                 · Livraison offerte dès <?= e(format_price(FREE_SHIPPING_THRESHOLD)) ?>

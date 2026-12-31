@@ -10,12 +10,18 @@ $showAddButton = $showAddButton ?? true;
 
 $stock     = (int) $product['stock'];
 $isNew     = strtotime((string) $product['created_at']) >= strtotime('-7 days');
+$onSale    = product_is_on_sale($product);
+$discount  = product_discount_percent($product);
+$unitPrice = product_effective_price($product);
 $detailUrl = BASE_URL . '/public/product.php?id=' . (int) $product['id'];
 ?>
 <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
     <a href="<?= $detailUrl ?>" class="relative block overflow-hidden bg-slate-100">
         <?= product_image_html($product, 'h-48 w-full object-cover transition duration-300 group-hover:scale-105') ?>
         <div class="absolute left-2 top-2 flex flex-col gap-1">
+            <?php if ($onSale): ?>
+                <span class="rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white shadow">Solde -<?= $discount ?>%</span>
+            <?php endif; ?>
             <?php if ($isNew): ?>
                 <span class="rounded-full bg-volt-500 px-2 py-0.5 text-[11px] font-bold text-ink-900 shadow">Nouveau</span>
             <?php endif; ?>
@@ -37,7 +43,14 @@ $detailUrl = BASE_URL . '/public/product.php?id=' . (int) $product['id'];
 
         <div class="mt-auto pt-4">
             <div class="flex items-end justify-between gap-2">
-                <span class="text-lg font-extrabold text-ink-900"><?= e(format_price((float) $product['price'])) ?></span>
+                <?php if ($onSale): ?>
+                    <div>
+                        <span class="block text-xs text-slate-400 line-through"><?= e(format_price((float) $product['price'])) ?></span>
+                        <span class="text-lg font-extrabold text-rose-600"><?= e(format_price($unitPrice)) ?></span>
+                    </div>
+                <?php else: ?>
+                    <span class="text-lg font-extrabold text-ink-900"><?= e(format_price((float) $product['price'])) ?></span>
+                <?php endif; ?>
                 <?php if ($stock > 0): ?>
                     <span class="text-[11px] font-medium text-emerald-600"><?= $stock ?> en stock</span>
                 <?php else: ?>
