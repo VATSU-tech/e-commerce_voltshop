@@ -45,6 +45,7 @@ Légende : `[x]` exigence satisfaite · `[~]` satisfaite avec un choix document�
 ### Administration (rôle admin)
 - [x] Tableau de bord avec statistiques (produits, commandes, utilisateurs, CA) — `admin/index.php`
 - [x] CRUD produits avec upload d'image — `admin/products.php`, `admin/product-form.php`, `admin/product-delete.php`
+- [x] Prix de solde sur produits actifs (champ, validation, affichage, panier et commande) — `admin/product-form.php`, `includes/functions.php`, `includes/cart.php`, `public/checkout.php`
 - [x] CRUD catégories — `admin/categories.php`
 - [x] Gestion des utilisateurs (rôle, blocage, suppression) — `admin/users.php`
 - [x] Gestion des commandes (changement de statut) — `admin/orders.php`, `admin/order-view.php`
