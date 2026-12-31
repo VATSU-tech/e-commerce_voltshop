@@ -312,6 +312,8 @@ erDiagram
 | `description` | TEXT | NOT NULL | Description complète |
 | `technical_specs` | TEXT | NULL | JSON clé/valeur des caractéristiques |
 | `price` | DECIMAL(10,2) | NOT NULL | Prix unitaire |
+| `sale_price` | DECIMAL(10,2) | NULL | Prix de solde, appliqué seulement si le produit est actif |
+| `sale_percent` | DECIMAL(5,2) | NULL | Remise utilisée pour calculer `sale_price` (mode pourcentage) |
 | `stock` | INT | NOT NULL | Quantité disponible |
 | `image` | VARCHAR(255) | NULL | Nom du fichier image |
 | `is_active` | TINYINT(1) | NOT NULL, défaut 1 | Visibilité boutique |

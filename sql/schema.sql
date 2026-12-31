@@ -66,6 +66,8 @@ CREATE TABLE `products` (
     `description`       TEXT NOT NULL,
     `technical_specs`   TEXT DEFAULT NULL,
     `price`             DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `sale_price`        DECIMAL(10,2) DEFAULT NULL,
+    `sale_percent`      DECIMAL(5,2) DEFAULT NULL,
     `stock`             INT NOT NULL DEFAULT 0,
     `image`             VARCHAR(255) DEFAULT NULL,
     `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
