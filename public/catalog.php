@@ -44,11 +44,14 @@ if ($currentCategory) {
 }
 $whereSql = implode(' AND ', $where);
 
+// Prix effectivement affiché : le solde prime quand il est valide.
+$salePriceSql = "CASE WHEN p.sale_price IS NOT NULL AND p.sale_price > 0 AND p.sale_price < p.price THEN p.sale_price ELSE p.price END";
+
 // --- Tri (liste blanche, jamais de valeur utilisateur en SQL) ----
 $sortMap = [
     'newest'     => 'p.created_at DESC',
-    'price_asc'  => 'p.price ASC',
-    'price_desc' => 'p.price DESC',
+    'price_asc'  => $salePriceSql . ' ASC',
+    'price_desc' => $salePriceSql . ' DESC',
     'name'       => 'p.name ASC',
 ];
 $orderSql = $sortMap[$sort] ?? $sortMap['newest'];
